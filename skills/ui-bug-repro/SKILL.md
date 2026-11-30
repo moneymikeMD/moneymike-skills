@@ -22,6 +22,8 @@ Recall from the memory store before anything else (how: `memory.md`): query `<co
 
 Every wrong conclusion in that storage investigation came from skipping one of these, and each is one command. Run them first, not after a repro you are trying to explain.
 
+**Name the reported symptom first.** Describe what the reporter's own screenshot or words show, in one line, and confirm it with the user before reproducing. A QA video or a teammate's repro can show a different glitch on the same screen; one investigation chased a transient white band from QA's video when the user's screenshot showed oversized keyboard keys, which turned out to be Safari page zoom.
+
 **0. Check what is already running before starting anything.** Probe each piece once: the dev server (curl both `127.0.0.1:<port>` and `[::1]:<port>`, since a server bound to one address leaves a proxy dialling the other at 502), the JS bundler's status endpoint, `xcrun simctl list devices booted`, and the automation server's `/status`. Start only what is missing. On the simulator, run the context file's preflight script when it names one; it shows other sessions' devices and servers in one command.
 
 **0b. On a debug build, does the installed app binary match the JS the bundler serves?** Compare the installed app's version and build date with the checkout before driving it; `references/ios-simulator.md` has the symptom and the fix, which needs the user's go.
