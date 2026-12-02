@@ -26,7 +26,7 @@ read-only. Wording that names Claude Code tools is replaced with neutral wording
 `~/.claude/skill-context/`. With no context
 file, a skill works with its defaults and says what it lacks. The repo is public, so no voice file, writing samples or hosts live here.
 
-The Claude Code plugin does not load `assistant/`: it discovers skills only under `skills/`, so there is no second copy in a session. `humanizer` is a copy of
+The Claude Code plugin does not load `assistant/`: it discovers skills only under `skills/`, so there is no second copy in a session. `humanizer` is a copy (section C moved to `references/`) of
 [blader/humanizer](https://github.com/blader/humanizer) (MIT, licence kept beside it).
 `lamplighter` is copied from the lamplighter plugin.
 
