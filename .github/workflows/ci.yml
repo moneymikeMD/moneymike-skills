@@ -14,4 +14,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: moneymikeMD/ai-toolkit/actions/agent-skill-lint@v1
         with:
-          skill-roots: skills
+          skill-roots: skills assistant
+      - run: scripts/check-assistant.sh
