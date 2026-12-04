@@ -1,6 +1,6 @@
 ---
 name: review-teammate-pr
-description: "Review a teammate's PR from a GitHub URL or number and print the findings in chat for the user to paste into GitHub themselves: checks the diff against the design team's VQA notes in the ticket's sub-tasks, never posts anything, and keeps each fix to two sentences with no rationale attached. Use whenever the user links someone else's PR and asks for a review, says review my teammate's PR, look over this PR, or run /code-review on a PR URL."
+description: "Review a teammate's PR from a GitHub URL or number and print the findings in chat for the user to paste into GitHub themselves: checks the diff against the design team's VQA notes in the ticket's sub-tasks, confirms every finding in the running app on the platform the ticket targets, posts only when the user asks, and keeps each fix to two sentences with no rationale attached. Use whenever the user links someone else's PR and asks for a review, says review my teammate's PR, look over this PR, or run /code-review on a PR URL."
 license: MIT
 ---
 
@@ -14,23 +14,24 @@ The user is the one who talks to the author. This skill produces text they read 
 
 ## Rules that do not bend
 
-- **Never post anything.** No `/code-review --comment`, no `gh pr review`, no `gh pr comment`, no `--fix`, no branch checkout that leaves state behind. The findings go in the chat reply and nowhere else.
+- **The chat reply is the only output until the user asks to post.** No `/code-review --comment`, no `gh pr review`, no `gh pr comment`, no `--fix`, no branch checkout that leaves state behind. When they ask, follow **Posting** below.
 - **Two sentences per fix, hard ceiling.** Say that it is broken and what to change. The developers do not need the why, the history, the spec link, or the general principle.
 - **Cut everything that is not a finding.** No overall verdict paragraph, no "great work on X", no summary table, no file-by-file walkthrough, no offer to fix it or open a follow-up.
 - **Drop what you could not verify.** A hedged finding costs the user a conversation with the author. If you cannot confirm it against the code in the repo, leave it out rather than qualifying it.
 
 ## Run it
 
-1. `gh pr view <url> --json title,body,author,baseRefName,files,commits` to get the intent and the date of the last commit.
+1. `gh pr view <url> --json title,body,author,baseRefName,files,commits` to get the intent and the date of the last commit. Read every existing review comment, inline thread and reply too (`gh api repos/<owner>/<repo>/pulls/<n>/comments` and `/reviews`); a finding already raised there, or already fixed by a later commit, is not yours to repeat.
 2. **Read the ticket and its sub-tickets.** The PR body links a ticket; fetch it and then every sub-task under it. The VQA sub-task is where the design team leaves the notes that say whether the implementation actually matches what they asked for, and those notes are usually newer than the PR. Compare each note to the diff line by line, and compare its timestamp to the last commit date: a note posted after the last commit is an outstanding change the PR has not answered yet.
 3. Invoke `/code-review <pr-number-or-url> high`. Never add `--comment` or `--fix`.
 4. Re-sort the output with the `review-pr-scoped` skill's three buckets: blocking, non-blocking in scope, non-blocking expands scope. That skill owns the ranking; do not restate its reasoning here.
-5. **Prove each fix you suggest before suggesting it.** Do this for the blocking findings only, at most the top three by that ranking. Everything else goes out as found.
+5. **Drive the PR in the running app on the platform the ticket targets, before ranking is final.** Read the target from the ticket and the diff: iOS-only visuals (a native design system, platform materials) are judged on iOS, a tablet or rotation finding on a tablet, a fallback on the fallback platform. A build that is merely at hand (an Android build attached to the ticket, an older app on a simulator) stands in for the target only when it renders the same code path. Build the PR head fresh when native dependencies changed since the installed app. Confirm or drop every finding there, and capture the evidence (a screenshot crop, a measured frame, the accessibility tree) so each kept finding can cite what was seen. Done when every finding is confirmed on the target or dropped.
+6. **Prove each fix you suggest before suggesting it.** Do this for the blocking findings only, at most the top three by that ranking. Everything else goes out as found.
    - Apply the suggested fix in a scratch worktree of the PR branch, run the app, and repeat the exact repro that showed the bug.
    - Then follow the path the fix changes or skips and check what it actually sends or does now, not just that the original error is gone. A fix that skips a guard skips everything the guard did. Split the guard's jobs and keep the ones the skipped path still needs.
    - Keep a fix sentence only if it passed both checks. If it failed, revise it until one passes, or state the bug without prescribing a fix.
    - Remove the worktree and stop anything it started.
-6. **Check every `file:line` anchor against the PR head before writing the reply.** This applies to every finding you will present, not only the blocking ones. `/code-review` line numbers drift by a line or two and can land on a neighbouring line such as a closing bracket or the selector above a declaration. Print each one with `git show <head-sha>:<path> | sed -n '<line>p'` and change the number to the line that holds the code the finding names. The user pastes these anchors as inline comments, so a wrong one either lands on the wrong line or has to be corrected after they have already read it.
+7. **Check every `file:line` anchor against the PR head before writing the reply.** This applies to every finding you will present, not only the blocking ones. `/code-review` line numbers drift by a line or two and can land on a neighbouring line such as a closing bracket or the selector above a declaration. Print each one with `git show <head-sha>:<path> | sed -n '<line>p'` and change the number to the line that holds the code the finding names. The user pastes these anchors as inline comments, so a wrong one either lands on the wrong line or has to be corrected after they have already read it.
 
 ## Compare the VQA timestamp to the last commit before writing anything
 
@@ -55,6 +56,15 @@ One finding per block, nothing between blocks but a blank line:
 Blocking findings first. Start each scope-expanding one with "Non-blocking, expands scope:" as the literal first words, and say when the issue is inert today.
 
 If the diff is clean, the whole answer is one line saying so.
+
+## Posting
+
+Only when the user asks, and only the findings they approved.
+
+- Draft the comments in the user's voice: if the context file names a voice guide, read it and run the set through the `humanizer` skill as one text, so openers and structures don't repeat across comments.
+- Confirm every anchor line sits inside the PR's diff (the `patch` of each file from `gh api repos/<owner>/<repo>/pulls/<n>/files`); a line outside every hunk cannot carry an inline comment.
+- Post them as one review: `gh api -X POST repos/<owner>/<repo>/pulls/<n>/reviews --input <file>` with `commit_id` set to the head SHA, `event: COMMENT`, and one `{path, line, side: RIGHT, body}` per comment.
+- Read each comment back from `gh api repos/<owner>/<repo>/pulls/comments/<id>` and check its `line`; the review's own comment list reports `line: null`.
 
 ## After
 
