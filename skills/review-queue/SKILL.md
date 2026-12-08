@@ -10,7 +10,7 @@ Read `~/.claude/skill-context/review-queue.md` first. It gives the exact argumen
 
 Everything runs inside `scripts/review-queue.sh` in this skill's base directory, so the chat gets only its summary. Do not repeat its lookups by hand.
 
-1. Run the script with the context file's arguments. Add `--dry-run` when the user asks for a dry run or a preview. It prints one line per sub-task:
+1. Run the script with the context file's arguments. Add `--dry-run` when the user asks for a dry run or a preview. It first removes `<root>/<repo>-pr-<n>` worktrees whose PR has merged (skipping any with a space open or changes other than untracked `*.log` files) and prints `PRUNE ok` or `PRUNE failed (exit N)`; a dry run lists them as `WOULD-PRUNE` instead. Then it prints one line per sub-task:
    - `STARTED`: worktree created or refreshed, space opened with the review running.
    - `RUNNING`: a space with that name is already open; nothing was touched. Rerunning the skill is safe.
    - `DRY`: what a real run would do.
@@ -18,6 +18,6 @@ Everything runs inside `scripts/review-queue.sh` in this skill's base directory,
    - `NONE`: nothing is waiting.
 2. Reply with the lines as a short table (sub-task, parent, PR, result) and nothing else from the run.
 3. For each `ASK` line, ask the user which PR belongs to that parent. Never pick one by topic. When they answer, rerun with `--pr <parent-key>=<pr-url>` for each answer; started reviews come back as `RUNNING` and are left alone.
-4. Leave the worktrees in place after a review ends; the user may keep testing in them. List the cleanup commands (`git -C <main-checkout> worktree remove <worktree>`) only when the user asks to clean up, and run them only on their go-ahead.
+4. Report `PRUNE` as one cell: ok, or failed with its exit code. Do not investigate a failure unless the user asks. Worktrees of unmerged PRs stay; the user may keep testing in them.
 
 Do not follow the review agents or read their screens unless the user asks. Their findings stay in their own spaces.
