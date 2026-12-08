@@ -33,6 +33,9 @@ issues=$(twg -o json --output-summary none jira workitem query "$jql" --fields s
 rows=$(jq -r '.data.issues[] | [.key, (.parent.key // "")] | @tsv' <<<"$issues")
 [[ -n $rows ]] || { echo "NONE no sub-tasks match"; exit 0; }
 
+prune_args=(--root "$root"); ((dry)) && prune_args+=(--dry-run)
+if "$(dirname "$0")/prune-merged.sh" "${prune_args[@]}"; then echo "PRUNE ok"; else echo "PRUNE failed (exit $?)"; fi
+
 spaces=$(herdr-app ls | jq -r '.spaces[].name // empty')
 open_prs=
 
