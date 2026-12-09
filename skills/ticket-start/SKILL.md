@@ -35,7 +35,7 @@ Show the user the revised plan only if a decision in it belongs to them, such as
 
 ## 4. Implement
 
-Small commits with conventional subjects. Run tests, lint and build as the repo defines them. Verify each acceptance criterion the way the plan says, and record the evidence for `ticket-closeout`.
+Small commits with conventional subjects and a `Refs: <KEY>` trailer. Run tests, lint and build as the repo defines them. Verify each acceptance criterion the way the plan says, and record the evidence for `ticket-closeout`.
 
 ## 5. Stop
 

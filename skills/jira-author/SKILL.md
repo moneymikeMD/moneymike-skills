@@ -77,7 +77,7 @@ If you notice something inconsistent and the fix is small and obviously right, m
 
 Branch, push and PR rules are CLAUDE.md's job, not this skill's. Two things are this skill's:
 
-- The ticket key lives in the **branch name and nowhere else**. Not in commit messages, not in PR titles (repos often enforce conventional-commit titles in CI).
+- The ticket key goes in the **branch name** and in a `Refs: ABC-1234` **trailer on each commit**, one trailer line per ticket when the work spans several. Never in a commit subject or a PR title (repos often enforce conventional-commit titles in CI).
 - Report the key and URL back plainly. Do not paste the description back as confirmation.
 
 ## Checklist before posting
