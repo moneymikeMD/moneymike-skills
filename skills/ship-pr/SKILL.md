@@ -22,13 +22,13 @@ Must already be `<prefix>/<KEY or type>/<slug>` off the repo default branch. If 
 
 ## Commit
 
-Subject: conventional-commit type, imperative. The ticket key lives in the branch name only, never in the subject.
+Subject: conventional-commit type, imperative. The ticket key is never in the subject.
 
 ```
 fix: Disable autocorrect on the answer input
 ```
 
-Body: at most one or two sentences, often none. No co-author trailer. Reasoning that does not fit goes in the ticket, not the commit.
+Body: at most one or two sentences, often none, then a `Refs: ABC-1234` trailer, one line per ticket the commit serves. A squash merge copies the branch's commit messages into the commit on the default branch, and that message is how the tracker links a deploy to its ticket, so every commit carries the trailer. No co-author trailer. Reasoning that does not fit goes in the ticket, not the commit.
 
 **History is append-only.** Each review round or fix is a NEW commit on top. Never `--amend`, rebase, or force-push to tidy a branch, even for review fixes. A force-push destroys the record of what a review round changed and orphans inline review comments (their `line` goes null). Squashing happens at merge time if the repo squash-merges. "Put this in one commit" means group THESE new fixes into one new commit, not rewrite existing ones. Use `--amend` or `--force-with-lease` only when the user asks for a rewrite in those words.
 
