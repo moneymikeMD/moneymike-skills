@@ -53,7 +53,7 @@ Show the commit list, the replies, and the exact commands, then wait:
 
 ```bash
 git push
-gh api repos/OWNER/REPO/pulls/N/comments/COMMENT_ID/replies -f body=@reply.md   # per thread, only if the user wants them posted
+gh api repos/OWNER/REPO/pulls/N/comments/COMMENT_ID/replies -F body=@reply.md   # per thread, only if the user wants them posted
 ```
 
 The user usually pastes the replies themselves. Post them only when told to, and then fetch them back to confirm the backticks survived. After the user posts in their own words, compare what they posted with the draft and update the voice file (see `voice-draft`).
