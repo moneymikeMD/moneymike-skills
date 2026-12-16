@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: "Get a branch ready to push and open as a PR the way the user does it: calibrated commit subjects, one new commit per round with no amend or force-push, a local Docker image build, a PR body under 1007 characters, a GIF capture or an explicit no-GIF line, then stop and show the push and gh pr create commands. Use whenever work on a branch is finished or the user says ship it, open a PR, push this, write the PR description, add a commit to the PR, or asks what is left before pushing."
+description: "Get a branch ready to push and open as a PR the way the user does it: calibrated commit subjects, one new commit per round with no amend or force-push, a local Docker image build, a PR body under 1007 characters, a GIF capture or an explicit no-GIF line, then stop for the user to type push-it. Use whenever work on a branch is finished or the user says ship it, open a PR, push this, write the PR description, add a commit to the PR, or asks what is left before pushing."
 license: MIT
 ---
 
@@ -72,19 +72,15 @@ When a GIF genuinely cannot show the change (mobile IME behaviour, native OS chr
 
 ## Stop here
 
-Commit locally, then show the exact commands and wait:
+Commit locally and save the body to a file. Then show the PR title, the body, the body file's path and the commands `push-it` will run, and stop:
 
 ```bash
 git push -u origin <prefix>/ABC-1234/slug
-gh pr create --title "fix: ..." --body-file /tmp/pr-body.md
+gh pr create --title "fix: ..." --body-file <body file>
 ```
 
-Approval is per push. An earlier "push it" does not cover the next branch or a follow-up commit on this one. Same for `gh pr edit` on a PR that already has review comments. Never say "ready to merge" or offer to merge; report CI status and merge order, then stop.
+The user's go-ahead is typing `push-it`, which runs them. Approval is per push, and `push-it` holds that rule. Never say "ready to merge" or offer to merge; report CI status and merge order, then stop.
 
 ## After a push, if asked about review status
 
 A clean CodeRabbit pass creates no review object. Check the walkthrough comment's `updated_at` via `gh api repos/{o}/{r}/issues/{n}/comments` against the push time.
-
-## Memory
-
-Store a `solution` titled `<repo> PR #N: <what>`, content `<decisions>`, tags `<repo>,pull-request,<component>`.

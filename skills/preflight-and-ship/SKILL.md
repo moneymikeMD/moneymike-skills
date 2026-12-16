@@ -38,7 +38,7 @@ Several repos in one pass: do every repo, then report a table of repo, branch, c
 
 ## 4. Hand off
 
-Run the `ship-pr` skill for the PR body, the GIF decision and the pre-push checks it owns. It ends by showing the push and `gh pr create` commands. Stop there.
+Run the `ship-pr` skill for the PR body, the GIF decision and the pre-push checks it owns. It ends at the commands that `push-it` runs. Stop there: the user types `push-it` to send them.
 
 ## Report
 
