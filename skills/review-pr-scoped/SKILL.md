@@ -21,6 +21,17 @@ The user once dropped a correct finding because it recommended deleting a dead f
 
 Use `/code-review` or read the diff directly. Then re-sort.
 
+## Checks the diff cannot show
+
+A diff review judges the change against the code as it stands today. Three defect classes only show up against teammates' parallel branches or the next person to edit the code, and a systems architect once caught all three on a PR that a diff-only review had passed. Run all three; each finding then goes into the buckets below.
+
+1. **Parallel work.** The deep check is expensive, so gate it on the tracker first.
+   - Gate: find the PR ticket's parent epic (a sub-task goes up two levels), then run one query for that epic's children that are in progress or moved to a done status in the last 14 days, fetching only assignee and status. The context file holds the query. Continue only when someone other than the PR author holds one of them; otherwise write one line, `Parallel-work check skipped: <no epic | only the author active on it>`, and move on.
+   - Deep check, limited to the assignees the gate returned: list their open, merged, closed and reverted PRs from the last 30 days across the repos the context file names. For every API field, schema field, CMS field or shared file the PR adds or reads, check whether one of those PRs adds, renames, moves or removes it. Done when every such field has been checked against every listed PR.
+   - A PR that breaks once theirs lands, or that has to deploy after one of theirs, is blocking: name the other PR and the deploy order.
+2. **Borrowed internals.** A new import of another component's private stylesheet or internals is a hidden contract: whoever edits the owner restyles or breaks this one without knowing. Ask for a shared module, as non-blocking in scope. Sharing the styles while keeping behaviour separate, where the owner carries heavy lifecycle logic, is a fair answer.
+3. **Duplicated sources.** For each field the PR adds to a query or fragment, and each id or flag it derives inline, search for a context, provider, store or hook that already carries it. Non-blocking in scope.
+
 ## Rank and label
 
 Three buckets, in this order in the write-up:
