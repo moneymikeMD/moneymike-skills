@@ -47,7 +47,20 @@ gh pr create --base <default> --title "<title>" --body-file <body file>
 
 ## Report
 
-The PR URL, whether it was opened or updated, and the commits sent. CI has only just started, so report it as started. The report ends at the URL: merging belongs to a human reviewer.
+The PR URL, whether it was opened or updated, and the commits sent. CI has only just started, so report it as started. Merging belongs to a human reviewer, so the report ends at the URL or at the handoff below.
+
+## Hand off a remaining check
+
+When the work still needs a long check that is separate from writing it (a pass on a real device, a deploy to verify, a rollout to measure), offer a prompt for a fresh session. Every call re-reads the whole conversation, and the check needs only a few facts from this one.
+
+Write it in one fenced block the user can paste, and make it stand alone:
+
+- the PR URL, branch and repo path
+- what to check, with the expected result and any baseline already measured
+- where to check it: the URL, device or build, and the script or notes file that drives it
+- what to change once it passes, such as a testing caveat in the PR body
+
+Then stop. The user decides whether to paste it or continue here. With nothing left to check, skip this section.
 
 ## Memory
 
