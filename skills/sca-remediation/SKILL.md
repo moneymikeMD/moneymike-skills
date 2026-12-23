@@ -18,21 +18,24 @@ Recall from the memory store before anything else (how: `memory.md`): query `sca
 
 ## 0. Confirm the read path is live
 
-Do not assume a findings endpoint is enabled. Call it first; an empty or 403 result means disabled, not clean. Never enable a paid scanning product, or add a repo to one, to get data for a ticket. Per-committer billing means the whole org pays. If Datadog SCA is off, GitHub Advanced Security and Dependabot are the usual read path, and everything from section 2 down applies to their output too.
+Do not assume a findings endpoint is enabled. Call it first; an empty or 403 result means disabled, not clean. Never enable a paid scanning product, or add a repo to one, to get data for a ticket.
+Per-committer billing means the whole org pays. If Dependabot alerts are off and the context file names no other source, say so and stop: there is nothing to read.
 
-## 1. Pull findings (Datadog)
+## 1. Pull findings (Dependabot alerts)
 
-`GET https://api.datadoghq.com/api/v2/security/findings` with `DD-API-KEY` and `DD-APPLICATION-KEY`. The `/vulnerabilities` endpoint 403s and is wrong.
+`gh api "repos/<owner>/<repo>/dependabot/alerts?state=open&per_page=100" --paginate`, unless the context file names another source. A 403 saying alerts are disabled is not a clean repo.
 
-- `page[limit]` max 100. Page everything; `filter[finding_type]` is silently ignored. Filter locally on `attributes.attributes.finding_type == 'library_vulnerability'`. Nesting is doubled (`attributes.attributes`).
-- Dedupe on `(repository_id, package.name, package.version, advisory.id)` preferring `origin:sci` over `origin:apm`, but UNION `package.root_parents` across the dupes first or a second required bump goes unnoticed.
-- `advisory.type` gates fixability: only `component_with_known_vulnerability` has a fix version. Recommendations can be prereleases; check for `-alpha`, `-canary`, `-beta`.
+- Keep per alert: `dependency.package`, `dependency.manifest_path`, `dependency.scope`, `dependency.relationship`, `security_advisory.ghsa_id`, `security_advisory.severity`,
+  `security_vulnerability.vulnerable_version_range` and `security_vulnerability.first_patched_version.identifier`.
+- Dedupe on `(manifest_path, package.name, ghsa_id, vulnerable_version_range)`. One advisory can carry a range per major line, and each line is its own finding.
+- A null `first_patched_version` means no fix is published. A fix version can be a prerelease; check for `-alpha`, `-canary`, `-beta`.
 
 ## 2. Group by the declared direct dependency
 
-Not by `remediation.recommended`, which often names a transitive with no line to edit. Intersect `package.root_parents[].name` with the repo manifest, case-insensitively (`django` vs `Django`). Per-finding threshold parses from `remediation.description` "Upgrade to a version >= X", which refers to the VULNERABLE package.
+An alert usually names a transitive package with no line to edit. For each `relationship` other than `direct`, find the parents in the lockfile (`npm ls <pkg> --all`, `yarn why <pkg>`) and intersect
+them with the repo manifest, case-insensitively (`django` vs `Django`). The threshold is the fix version of the VULNERABLE package, not of the parent.
 
-"No remediation available" (`root_package: {}`) was wrong 3 of 9 times. It misses the case where the declared range already permits the fix. Verify with `npm view <pkg> dependencies` before recording a row as blocked.
+A parent with no newer release is not proof of a block: the declared range may already permit the fix. Verify with `npm view <pkg> dependencies` before recording a row as blocked.
 
 ## 3. Relock before editing anything
 

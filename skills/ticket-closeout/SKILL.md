@@ -16,7 +16,7 @@ Pull the ticket, its acceptance criteria and its comments. For each criterion, w
 
 Check each criterion in order of environment: stage first, then prod once the user says prod is deployed.
 
-- Before querying an observability product, read its best-practices research file if one exists, and run the `observability-ticket-preflight` skill's check on any claim about how that product behaves.
+- Before querying an observability product, read its best-practices research file if one exists, and check any claim about how that product behaves against the live product.
 - A missing signal right after a deploy may just be lag. Generate or wait for traffic ("I just pushed more activity on stage") and requery once before calling it a FAIL.
 - An expired credential gets the refresh the context file describes, then a retry.
 
